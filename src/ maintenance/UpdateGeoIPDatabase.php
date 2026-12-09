@@ -24,7 +24,8 @@ class UpdateGeoIPDatabase extends Maintenance {
 		$config = MediaWikiServices::getInstance()->getMainConfig();
 		$licenseKey = $config->get( 'IPInfoFilterMaxMindLicenseKey' );
 		if ( !$licenseKey ) {
-			$this->error( "IPInfoFilterMaxMindLicenseKey is not set in configuration.", 1 );
+			// MediaWiki 1.47 で error() の第2引数（終了コード）は廃止され、渡しても停止しなくなった
+			$this->fatalError( "IPInfoFilterMaxMindLicenseKey is not set in configuration." );
 		}
 		// Home | GeoDbase Update https://www.geodbase-update.com/
 		$updater = new Tronovav\GeoIP2Update\Updater( [
