@@ -1,5 +1,6 @@
 {
 	"name": "IPInfoFilter",
+	"version": "1.0.0",
 	"author": [
 		"harugon"
 	],
@@ -25,6 +26,14 @@
 		"IPInfoFilterProxyCheckIoKey": {
 			"value": false,
 			"description": "API key for accessing the ProxyCheck.io service. "
+		},
+		"IPInfoFilterMaxMindAccountId": {
+			"value": false,
+			"description": "MaxMind account ID, used by maintenance/UpdateGeoIPDatabase.php to download the GeoLite2 databases."
+		},
+		"IPInfoFilterMaxMindLicenseKey": {
+			"value": false,
+			"description": "MaxMind license key, used by maintenance/UpdateGeoIPDatabase.php to download the GeoLite2 databases."
 		}
 	},
 	"HookHandlers": {

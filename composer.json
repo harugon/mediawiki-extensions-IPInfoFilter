@@ -37,7 +37,6 @@
 	},
 	"require": {
 		"geoip2/geoip2": "~2.0",
-		"tronovav/geoip2-update": "^2.2",
 		"php": ">=7.4",
 		"composer/installers": "^2.0"
 	},

@@ -17,7 +17,7 @@ IPInfoFilter は、AbuseFilterと連携し、IPアドレスから得られる情
 7. `LocalSettings.php` で保存したファイルのパスを設定します：
    ```php
    $wgIPInfoFilterGeoLite2CountryPath = "/path/to/GeoLite2-Country.mmdb";
-   $wgIPInfoFilterGeoLite2ASNPath = "/path/to/GeoLite2-ASN.mmdb";
+   $wgIPInfoFilterGeoLite2AsnPath = "/path/to/GeoLite2-ASN.mmdb";
    ```
 
 
@@ -30,6 +30,8 @@ IPInfoFilter は、AbuseFilterと連携し、IPアドレスから得られる情
 | `$wgIPInfoFilterGeoLite2AsnPath `     | GeoLite2-ASN.mmdb データベースへのパス     | `'/var/www/GeoLite2/GeoLite2-ASN.mmdb'`     |
 | `$wgIPInfoFilterGeoLite2CountryPath ` | GeoLite2-Country.mmdb データベースへのパス | `'/var/www/GeoLite2/GeoLite2-Country.mmdb'` |
 | `$wgIPInfoFilterProxyCheckIoKey`      | proxycheck\.io のAPIキー            | `'your-api-key-here'`                       |
+| `$wgIPInfoFilterMaxMindAccountId`     | MaxMind のアカウント ID（データベースの自動更新用） | `'123456'`                                  |
+| `$wgIPInfoFilterMaxMindLicenseKey`    | MaxMind のライセンスキー（データベースの自動更新用） | `'your-license-key-here'`                   |
 
 
 GeoLite2　と　ProxyCheck.io　の両方の設定が行われている場合、GeoLite2 が優先されます。
@@ -51,8 +53,36 @@ GeoLite2 は MaxMind 社が提供する無料のジオロケーションデー�
 
 ```php
 $wgIPInfoFilterGeoLite2CountryPath = "/path/to/GeoLite2-Country.mmdb";
-$wgIPInfoFilterGeoLite2ASNPath = "/path/to/GeoLite2-ASN.mmdb";
+$wgIPInfoFilterGeoLite2AsnPath = "/path/to/GeoLite2-ASN.mmdb";
 ```
+
+#### データベースの自動更新
+
+GeoLite2 のデータベースは毎週火曜日と金曜日に更新されます。同梱のメンテナンススクリプトを使うと、
+MaxMind から最新のデータベースをダウンロードし、`$wgIPInfoFilterGeoLite2CountryPath` /
+`$wgIPInfoFilterGeoLite2AsnPath` に設定したファイルを置き換えます（設定したほうだけを更新します）。
+
+1. [MaxMind のアカウント](https://www.maxmind.com/en/accounts/current/license-key) でライセンスキーを発行します。
+2. `LocalSettings.php` にアカウント ID とライセンスキーを設定します：
+   ```php
+   $wgIPInfoFilterMaxMindAccountId = '123456';
+   $wgIPInfoFilterMaxMindLicenseKey = 'your-license-key-here';
+   ```
+3. スクリプトを実行します（保存先のディレクトリに書き込める利用者で実行してください）：
+   ```bash
+   php maintenance/run.php IPInfoFilter:UpdateGeoIPDatabase
+   ```
+
+ダウンロードしたファイルはデータベースとして正しく読めることを確かめてから置き換えるため、
+失敗しても既存のファイルは壊れません。MaxMind にはダウンロード回数の上限があるので、
+cron で実行する場合は週 1〜2 回程度にしてください。
+
+```cron
+# 毎週水曜日と土曜日の 4:30 に更新する例
+30 4 * * 3,6 php /path/to/mediawiki/maintenance/run.php IPInfoFilter:UpdateGeoIPDatabase
+```
+
+PHP の phar 拡張（標準で有効）が必要です。
 
 #### 提供する情報
 - 国コード
